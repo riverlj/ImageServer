@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>证件照处理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: #f7f8fa;
+            color: #323233;
+            font-size: 14px;
+            line-height: 1.5;
+            padding-bottom: 80px;
+        }
+
+        /* 顶部导航栏 */
+        .navbar {
+            background: #fff;
+            padding: 12px 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-title {
+            font-size: 17px;
+            font-weight: 600;
+            text-align: center;
+            color: #323233;
+        }
+
+        /* 容器 */
+        .container {
+            padding: 12px;
+            max-width: 750px;
+            margin: 0 auto;
+        }
+
+        /* 卡片样式 */
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #323233;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 3px;
+            height: 16px;
+            background: #07c160;
+            margin-right: 8px;
+            border-radius: 2px;
+        }
+
+        /* 上传区域 */
+        .upload-area {
+            border: 2px dashed #e5e5e5;
+            border-radius: 8px;
+            padding: 32px 16px;
+            text-align: center;
+            background: #fafafa;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:active {
+            background: #f0f0f0;
+        }
+
+        .upload-area.has-image {
+            border-color: #07c160;
+            background: #fff;
+            padding: 0;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: #c8c9cc;
+            margin-bottom: 8px;
+        }
+
+        .upload-text {
+            color: #969799;
+            font-size: 14px;
+        }
+
+        .preview-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .preview-image.show {
+            display: block;
+        }
+
+        .remove-image {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            font-size: 20px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .upload-area.has-image .remove-image {
+            display: flex;
+        }
+
+        /* 表单项 */
+        .form-item {
+            margin-bottom: 16px;
+        }
+
+        .form-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            font-size: 14px;
+            color: #646566;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-select {
+            width: 100%;
+            height: 44px;
+            border: 1px solid #ebedf0;
+            border-radius: 8px;
+            padding: 0 16px;
+            font-size: 14px;
+            background: #fff;
+            transition: all 0.3s;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: #07c160;
+        }
+
+        /* 颜色快选 */
+        .color-quick-select {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .color-btn {
+            flex: 1;
+            height: 44px;
+            border: 1px solid #ebedf0;
+            border-radius: 6px;
+            font-size: 13px;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .color-btn:active {
+            background: #f7f8fa;
+        }
+
+        .color-btn.active {
+            border-color: #07c160;
+            color: #07c160;
+            background: #f0f9ff;
+        }
+
+        .color-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 1px solid #ebedf0;
+        }
+
+        /* 底部操作栏 */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            padding: 12px 16px;
+            box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.05);
+            z-index: 100;
+        }
+
+        .submit-btn {
+            width: 100%;
+            height: 48px;
+            background: linear-gradient(135deg, #07c160 0%, #06ae56 100%);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+
+        .submit-btn:disabled {
+            background: #dcdee0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 加载遮罩 */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .loading-content {
+            background: #fff;
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #07c160;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #646566;
+            font-size: 14px;
+        }
+
+        /* 结果卡片 */
+        .result-card {
+            display: none;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        .result-image {
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        /* 提示信息 */
+        .tips {
+            background: #fff9e6;
+            border-left: 3px solid #ff976a;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #646566;
+            margin-top: 12px;
+        }
+
+        /* 响应式 */
+        @media (min-width: 768px) {
+            .container {
+                padding: 24px;
+            }
+
+            .card {
+                padding: 24px;
+            }
+        }
+
+        /* 隐藏文件输入 */
+        #imageFile {
+            display: none;
+        }
+
+        /* Toast 提示 */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 2000;
+            display: none;
+            max-width: 80%;
+            text-align: center;
+        }
+
+        .toast.show {
+            display: block;
+            animation: fadeInOut 2s;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; }
+            10%, 90% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="navbar">
+        <div class="navbar-title">证件照处理</div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 上传卡片 -->
+        <div class="card">
+            <div class="card-title">选择照片</div>
+            <div class="upload-area" id="uploadArea" onclick="document.getElementById('imageFile').click()">
+                <div class="upload-icon">📷</div>
+                <div class="upload-text">点击选择照片</div>
+                <img id="previewImage" class="preview-image" alt="预览">
+                <button class="remove-image" id="removeImage" onclick="event.stopPropagation(); removeImage()">×</button>
+            </div>
+            <input type="file" id="imageFile" accept="image/*">
+        </div>
+
+        <!-- 照片类型 -->
+        <div class="card">
+            <div class="card-title">照片类型</div>
+            <div class="form-item">
+                <select class="form-select" id="photoType">
+                    <option value="一寸">一寸 (295×413)</option>
+                    <option value="二寸">二寸 (413×626)</option>
+                    <option value="小一寸">小一寸 (260×378)</option>
+                    <option value="大一寸">大一寸 (390×567)</option>
+                    <option value="小二寸">小二寸 (390×567)</option>
+                    <option value="五寸">五寸 (1051×1500)</option>
+                    <option value="六寸">六寸 (1205×1795)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 背景颜色 -->
+        <div class="card">
+            <div class="card-title">背景颜色</div>
+            <div class="form-item">
+                <div class="color-quick-select">
+                    <button class="color-btn" onclick="selectColor('255,255,255', this)">
+                        <span class="color-dot" style="background: rgb(255,255,255)"></span>
+                        <span>白色</span>
+                    </button>
+                    <button class="color-btn" onclick="selectColor('255,0,0', this)">
+                        <span class="color-dot" style="background: rgb(255,0,0)"></span>
+                        <span>红色</span>
+                    </button>
+                    <button class="color-btn active" id="blueBtn" onclick="selectColor('67,142,219', this)">
+                        <span class="color-dot" style="background: rgb(67,142,219)"></span>
+                        <span>蓝色</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 提示信息 -->
+        <div class="tips">
+            💡 系统会自动处理照片，生成标准证件照。
+        </div>
+
+        <!-- 结果卡片 -->
+        <div class="card result-card" id="resultCard">
+            <div class="card-title">处理结果</div>
+            <img id="resultImage" class="result-image" alt="处理结果">
+        </div>
+    </div>
+
+    <!-- 底部操作栏 -->
+    <div class="bottom-bar">
+        <button class="submit-btn" id="submitBtn" onclick="handleSubmit()">
+            开始处理
+        </button>
+    </div>
+
+    <!-- 加载遮罩 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <div class="loading-text">正在处理中...</div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const API_BASE_URL = window.location.origin;
+        let selectedFile = null;
+        let selectedRgb = '67,142,219'; // 默认蓝色
+
+        // 图片预览
+        document.getElementById('imageFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedFile = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const uploadArea = document.getElementById('uploadArea');
+                    const previewImage = document.getElementById('previewImage');
+                    
+                    previewImage.src = e.target.result;
+                    previewImage.classList.add('show');
+                    uploadArea.classList.add('has-image');
+                    
+                    // 隐藏上传提示
+                    uploadArea.querySelector('.upload-icon').style.display = 'none';
+                    uploadArea.querySelector('.upload-text').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 移除图片
+        function removeImage() {
+            const uploadArea = document.getElementById('uploadArea');
+            const previewImage = document.getElementById('previewImage');
+            const fileInput = document.getElementById('imageFile');
+            
+            previewImage.src = '';
+            previewImage.classList.remove('show');
+            uploadArea.classList.remove('has-image');
+            fileInput.value = '';
+            selectedFile = null;
+            
+            uploadArea.querySelector('.upload-icon').style.display = 'block';
+            uploadArea.querySelector('.upload-text').style.display = 'block';
+        }
+
+        // 选择颜色
+        function selectColor(rgb, btn) {
+            // 移除所有按钮的active类
+            document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+            // 添加当前按钮的active类
+            btn.classList.add('active');
+            // 设置RGB值
+            selectedRgb = rgb;
+        }
+
+        // 显示Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // 显示加载
+        function showLoading(show, text = '正在处理中...') {
+            const overlay = document.getElementById('loadingOverlay');
+            const submitBtn = document.getElementById('submitBtn');
+            const loadingText = overlay.querySelector('.loading-text');
+            
+            loadingText.textContent = text;
+            
+            if (show) {
+                overlay.classList.add('show');
+                submitBtn.disabled = true;
+            } else {
+                overlay.classList.remove('show');
+                submitBtn.disabled = false;
+            }
+        }
+
+        // 显示结果
+        function showResult(imageUrl) {
+            const resultCard = document.getElementById('resultCard');
+            const resultImage = document.getElementById('resultImage');
+            
+            resultImage.src = imageUrl;
+            resultCard.classList.add('show');
+            
+            // 滚动到结果
+            setTimeout(() => {
+                resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        // 显示错误
+        function showError(message) {
+            showToast('❌ ' + message);
+        }
+
+        // 压缩图片
+        function compressImage(file, maxSizeMB = 2) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        
+                        // 计算缩放比例
+                        const maxDimension = 2000; // 最大边长
+                        if (width > maxDimension || height > maxDimension) {
+                            if (width > height) {
+                                height *= maxDimension / width;
+                                width = maxDimension;
+                            } else {
+                                width *= maxDimension / height;
+                                height = maxDimension;
+                            }
+                        }
+                        
+                        canvas.width = width;
+                        canvas.height = height;
+                        
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        // 尝试不同的质量级别
+                        let quality = 0.9;
+                        const tryCompress = () => {
+                            canvas.toBlob((blob) => {
+                                if (blob.size / 1024 / 1024 <= maxSizeMB || quality <= 0.5) {
+                                    // 转换为File对象
+                                    const compressedFile = new File([blob], file.name, {
+                                        type: 'image/jpeg',
+                                        lastModified: Date.now()
+                                    });
+                                    resolve(compressedFile);
+                                } else {
+                                    quality -= 0.1;
+                                    tryCompress();
+                                }
+                            }, 'image/jpeg', quality);
+                        };
+                        
+                        tryCompress();
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 提交处理
+        async function handleSubmit() {
+            if (!selectedFile) {
+                showError('请先选择照片');
+                return;
+            }
+
+            let fileToUpload = selectedFile;
+            const fileSizeMB = selectedFile.size / 1024 / 1024;
+
+            // 检查文件大小
+            if (fileSizeMB > 2) {
+                showToast(`图片大小为 ${fileSizeMB.toFixed(2)}MB，正在压缩...`);
+                showLoading(true, '正在压缩图片...');
+                
+                try {
+                    fileToUpload = await compressImage(selectedFile, 2);
+                    const compressedSizeMB = fileToUpload.size / 1024 / 1024;
+                    console.log(`压缩完成: ${fileSizeMB.toFixed(2)}MB -> ${compressedSizeMB.toFixed(2)}MB`);
+                    showLoading(false);
+                    showToast(`压缩完成，将上传 ${compressedSizeMB.toFixed(2)}MB`);
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                } catch (error) {
+                    showLoading(false);
+                    showError('图片压缩失败: ' + error.message);
+                    return;
+                }
+            }
+
+            const formData = new FormData();
+            formData.append('image', fileToUpload);
+            formData.append('photoType', document.getElementById('photoType').value);
+            formData.append('rgbList', selectedRgb);
+            formData.append('changeBackground', 'true');
+            formData.append('resize', 'true');
+
+            showLoading(true, '正在处理照片...');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/process`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.data.processedImages && data.data.processedImages.length > 0) {
+                    // API 返回的已经是完整 URL，直接使用
+                    const imageUrl = data.data.processedImages[0].url;
+                    showResult(imageUrl);
+                    showToast('✅ 处理成功');
+                } else {
+                    showError(data.message || '处理失败');
+                }
+            } catch (error) {
+                showError('网络错误: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // 页面加载时检查服务状态
+        window.addEventListener('load', async function() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const data = await response.json();
+                console.log('服务状态:', data);
+            } catch (error) {
+                console.error('无法连接到服务器');
+            }
+        });
+    </script>
+</body>
+</html>

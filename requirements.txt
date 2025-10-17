@@ -1,0 +1,26 @@
+# Flask 相关依赖
+Flask>=2.3.0
+flask-cors>=4.0.0
+werkzeug>=2.3.0
+
+# LiYing 图片处理依赖
+click
+cffi
+colorama
+mozjpeg_lossless_optimization
+onnxruntime>=1.14.0
+orjson>=3.10.7
+gradio>=4.44.1
+Pillow>=9.0.0
+
+# OpenCV - 使用 headless 版本避免 GUI 依赖问题
+opencv-python-headless>=4.5.0
+
+# 数学和数据处理
+numpy>=1.21.0
+
+# 图像处理
+piexif
+
+# 其他工具依赖
+python-multipart
